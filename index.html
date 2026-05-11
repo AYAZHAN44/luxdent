@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#C0001A;--red2:#E8001F;--red-glow:rgba(192,0,26,0.25);
+  --dark:#080810;--dark2:#10101a;--surface:#161622;--card:#1e1e2e;
+  --glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.12);
+  --white:#FAFAF8;--muted:rgba(255,255,255,0.38);--muted2:rgba(255,255,255,0.6);
+  --accent:#ff6b6b;--gold:#d4a843;
+  --green:#22c55e;--blue:#3b82f6;
+  --r:18px;--r-sm:12px;--r-lg:24px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+button,input,select,textarea{font-family:'Outfit',sans-serif;cursor:pointer}
+
+/* ============================================
+   WELCOME SCREEN
+   ============================================ */
+#welcomeScreen{
+  background:var(--dark);
+  flex-direction:row;min-height:100vh;
+  position:relative;overflow:hidden;
+}
+#welcomeScreen::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 800px 600px at 20% 50%, rgba(192,0,26,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 400px at 80% 80%, rgba(192,0,26,0.06) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* Left Panel */
+.welcome-left{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:60px 64px;position:relative;z-index:1;
+  border-right:1px solid var(--border);
+}
+.wl-brand{margin-bottom:56px}
+.wl-logo{
+  width:64px;height:64px;
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  border-radius:18px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;
+  box-shadow:0 0 40px rgba(192,0,26,0.35),0 8px 24px rgba(0,0,0,0.4);
+}
+.wl-logo svg{width:34px;height:34px;fill:white}
+.wl-brand h1{
+  font-family:'Playfair Display',serif;
+  font-size:48px;font-weight:900;color:var(--white);line-height:1;
+  letter-spacing:-1px;
+}
+.wl-brand h1 em{color:var(--red);font-style:normal}
+.wl-brand p{color:var(--muted);font-size:13px;margin-top:8px;letter-spacing:2px;text-transform:uppercase;font-weight:500}
+.wl-tagline h2{
+  font-family:'Playfair Display',serif;
+  font-size:34px;color:var(--white);line-height:1.25;margin-bottom:16px;font-weight:700;
+}
+.wl-tagline p{color:var(--muted);font-size:15px;line-height:1.75;max-width:400px}
+.wl-stats{display:flex;gap:0;margin-top:48px;border-top:1px solid var(--border);padding-top:36px}
+.wl-stat{flex:1;padding-right:32px;border-right:1px solid var(--border)}
+.wl-stat:last-child{border:none;padding-left:32px;padding-right:0}
+.wl-stat:not(:first-child):not(:last-child){padding:0 32px}
+.wl-stat-n{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;color:var(--white)}
+.wl-stat-n em{color:var(--red);font-style:normal}
+.wl-stat-l{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.5px}
+.wl-awards{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.wl-award{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 14px;background:var(--glass);border:1px solid var(--border);
+  border-radius:30px;font-size:12px;color:var(--muted2);
+}
+.wl-award svg{width:14px;height:14px;fill:var(--gold);flex-shrink:0}
+
+/* Right Panel - Auth */
+.welcome-right{
+  width:440px;display:flex;flex-direction:column;justify-content:center;
+  padding:48px 44px;position:relative;z-index:1;
+  background:rgba(255,255,255,0.02);
+}
+.auth-tabs{
+  display:flex;background:var(--glass);border:1px solid var(--border);
+  border-radius:14px;padding:4px;margin-bottom:32px;
+}
+.auth-tab{
+  flex:1;padding:10px 8px;background:transparent;border:none;
+  color:var(--muted);font-size:13px;font-weight:600;border-radius:10px;
+  transition:all .3s;letter-spacing:.3px;
+}
+.auth-tab.active{background:var(--red);color:white;box-shadow:0 4px 16px var(--red-glow)}
+.auth-title{
+  font-family:'Playfair Display',serif;
+  font-size:30px;color:var(--white);margin-bottom:6px;font-weight:700;
+}
+.auth-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+.f-group{margin-bottom:16px}
+.f-group label{
+  display:block;font-size:11px;color:var(--muted);
+  margin-bottom:7px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;
+}
+.f-group input,.f-group select{
+  width:100%;padding:14px 16px;
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:12px;color:var(--white);font-size:14px;outline:none;
+  transition:all .3s;
+}
+.f-group input::placeholder{color:rgba(255,255,255,0.2)}
+.f-group input:focus,.f-group select:focus{
+  border-color:rgba(192,0,26,0.6);
+  background:rgba(192,0,26,0.06);
+  box-shadow:0 0 0 3px rgba(192,0,26,0.1);
+}
+.f-group select option{background:#1e1e2e;color:white}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-auth{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  border:none;border-radius:12px;color:white;
+  font-size:14px;font-weight:700;letter-spacing:.5px;
+  margin-top:8px;transition:all .3s;
+  box-shadow:0 8px 28px rgba(192,0,26,0.35);
+  position:relative;overflow:hidden;
+}
+.btn-auth::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.btn-auth:hover::before{opacity:1}
+.btn-auth:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(192,0,26,0.45)}
+.btn-auth:active{transform:translateY(0)}
+.auth-switch{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
+.auth-switch a{color:rgba(220,50,50,.9);cursor:pointer;font-weight:600;transition:color .2s}
+.auth-switch a:hover{color:var(--red2)}
+.doc-credentials{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:14px;padding:16px;margin-bottom:18px;
+}
+.doc-credentials p{font-size:10px;color:var(--muted);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.doc-cred-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 10px;border-radius:9px;cursor:pointer;transition:background .2s;
+  border-bottom:1px solid var(--border);
+}
+.doc-cred-item:last-child{border:none}
+.doc-cred-item:hover{background:rgba(255,255,255,0.05)}
+.doc-cred-item span{font-size:12px;color:var(--muted2)}
+.doc-cred-item code{
+  font-size:11px;color:rgba(192,0,26,0.9);
+  background:rgba(192,0,26,0.1);padding:3px 9px;
+  border-radius:6px;font-family:monospace;
+}
+
+/* ============================================
+   CLIENT APP
+   ============================================ */
+#clientApp{background:var(--dark2)}
+
+/* TOP NAV */
+.c-nav{
+  background:var(--dark);height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;position:sticky;top:0;z-index:100;
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px);
+}
+.c-nav-brand{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:900;color:var(--white);letter-spacing:-0.5px;
+}
+.c-nav-brand em{color:var(--red);font-style:normal}
+.c-nav-right{display:flex;align-items:center;gap:12px}
+.c-nav-user{font-size:13px;color:var(--muted);font-weight:500}
+.c-nav-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-size:14px;font-weight:700;
+  box-shadow:0 0 16px var(--red-glow);
+}
+.c-nav-logout{
+  background:var(--glass);border:1px solid var(--border);
+  color:var(--muted2);padding:7px 14px;border-radius:9px;
+  font-size:12px;font-weight:600;transition:all .2s;
+}
+.c-nav-logout:hover{background:rgba(192,0,26,0.15);color:white;border-color:rgba(192,0,26,0.4)}
+
+/* TABS */
+.c-tabs{
+  background:var(--dark);display:flex;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:64px;z-index:90;overflow-x:auto;
+  padding:0 32px;
+}
+.c-tabs::-webkit-scrollbar{display:none}
+.c-tab{
+  flex:none;padding:0 20px;height:48px;
+  background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--muted);font-size:13px;font-weight:600;
+  white-space:nowrap;transition:all .25s;
+  display:flex;align-items:center;gap:7px;
+}
+.c-tab.active{border-bottom-color:var(--red);color:var(--white)}
+.c-tab-icon{width:16px;height:16px;opacity:.6}
+.c-tab.active .c-tab-icon{opacity:1}
+
+.c-content{padding:32px;max-width:100%;padding-bottom:48px}
+.page{display:none;animation:fadeUp .35s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO */
+.hero{
+  background:var(--dark);border-radius:var(--r-lg);overflow:hidden;
+  margin-bottom:24px;border:1px solid var(--border);
+  position:relative;
+}
+.hero-inner{padding:40px 48px;position:relative;z-index:2}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(125deg,#080810 0%,#1a0008 50%,#240012 100%);
+}
+.hero-glow{
+  position:absolute;width:500px;height:500px;
+  background:radial-gradient(circle,rgba(192,0,26,0.2) 0%,transparent 65%);
+  top:-150px;right:-100px;z-index:1;
+}
+.hero-glow2{
+  position:absolute;width:250px;height:250px;
+  background:radial-gradient(circle,rgba(192,0,26,0.1) 0%,transparent 70%);
+  bottom:-50px;left:100px;z-index:1;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(192,0,26,0.15);border:1px solid rgba(192,0,26,0.3);
+  color:rgba(255,255,255,0.8);padding:5px 14px;border-radius:30px;
+  font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  margin-bottom:18px;
+}
+.hero-badge::before{content:'';color:var(--gold);font-size:10px}
+.hero-inner h2{
+  font-family:'Playfair Display',serif;
+  font-size:42px;font-weight:900;color:white;
+  line-height:1.1;margin-bottom:10px;letter-spacing:-1px;
+}
+.hero-inner p{font-size:15px;color:rgba(255,255,255,0.45);line-height:1.6}
+.hero-stats{
+  display:flex;gap:40px;margin-top:32px;
+  padding-top:24px;border-top:1px solid rgba(255,255,255,.06);
+}
+.hero-stat{}
+.hs-n{
+  font-family:'Playfair Display',serif;
+  font-size:34px;color:white;font-weight:900;
+  line-height:1;
+}
+.hs-n em{color:var(--red);font-style:normal}
+.hs-l{font-size:12px;color:rgba(255,255,255,.3);margin-top:4px;font-weight:500}
+.hero-deco{
+  position:absolute;right:48px;top:50%;transform:translateY(-50%);
+  z-index:2;opacity:0.06;
+}
+.hero-deco svg{width:200px;height:200px;fill:white}
+
+/* SECTION */
+.sec-label{
+  font-size:11px;font-weight:700;color:var(--muted);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;
+}
+.sec-heading{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:700;color:var(--white);
+  margin-bottom:20px;
+}
+
+/* CARDS */
+.card{
+  background:var(--card);border-radius:var(--r);
+  border:1px solid var(--border);
+  transition:border-color .2s,box-shadow .2s;
+}
+.card:hover{border-color:var(--border2)}
+.card-pad{padding:24px}
+
+/* CONTACT ROW */
+.contact-row{display:flex;gap:10px;flex-wrap:wrap}
+.c-link{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:30px;
+  font-size:13px;font-weight:600;
+  border:1.5px solid var(--border2);
+  background:var(--glass);color:var(--muted2);
+  transition:all .25s;
+}
+.c-link:hover{background:var(--red);color:white;border-color:var(--red);transform:translateY(-2px);box-shadow:0 8px 24px var(--red-glow)}
+.c-link.wa:hover{background:#25D366;border-color:#25D366;box-shadow:0 8px 24px rgba(37,211,102,0.3)}
+.c-link.ig:hover{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743);border-color:#dc2743}
+
+/* HISTORY */
+.history-block{
+  background:var(--card);border-radius:var(--r);
+  border:1px solid var(--border);padding:28px;margin-bottom:24px;
+}
+.hb-header{display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.hb-icon{
+  width:48px;height:48px;
+  background:rgba(192,0,26,0.12);border:1px solid rgba(192,0,26,0.2);
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+}
+.hb-icon svg{width:22px;height:22px;fill:var(--red)}
+.hb-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--white)}
+.hb-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.history-text{font-size:14px;color:var(--muted2);line-height:1.85}
+.history-timeline{margin-top:24px;padding-top:20px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hm-card{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:16px}
+.hm-year{
+  font-family:'Playfair Display',serif;font-size:28px;font-weight:900;
+  color:var(--red);line-height:1;margin-bottom:6px;
+}
+.hm-text{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* BEFORE AFTER */
+.ba-section{margin-bottom:24px}
+.ba-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.ba-tab{
+  padding:8px 16px;border-radius:30px;
+  border:1.5px solid var(--border);background:transparent;
+  font-size:12px;font-weight:600;color:var(--muted);transition:all .2s;
+}
+.ba-tab.active{background:var(--white);color:var(--dark);border-color:var(--white)}
+.ba-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ba-card{
+  background:var(--card);border-radius:16px;overflow:hidden;
+  border:1px solid var(--border);transition:all .25s;
+}
+.ba-card:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,0.4);border-color:var(--border2)}
+.ba-pair{display:grid;grid-template-columns:1fr 1fr}
+.ba-img-slot{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.ba-img-slot img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.ba-card:hover .ba-img-slot img{transform:scale(1.05)}
+.ba-lbl{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:5px 8px;font-size:9px;font-weight:800;
+  letter-spacing:1.5px;text-align:center;text-transform:uppercase;
+}
+.ba-lbl.before{background:rgba(0,0,0,.7);color:rgba(255,255,255,.7)}
+.ba-lbl.after{background:rgba(192,0,26,.9);color:white}
+.ba-card-info{padding:12px 14px;border-top:1px solid var(--border)}
+.ba-card-info h5{font-size:13px;font-weight:700;color:var(--white)}
+.ba-card-info p{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* DOCTORS */
+.doc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.doc-card{
+  background:var(--card);border-radius:var(--r);
+  border:1px solid var(--border);padding:22px;
+  transition:all .25s;cursor:pointer;
+  position:relative;overflow:hidden;
+}
+.doc-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--red),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.doc-card:hover{border-color:rgba(192,0,26,0.3);box-shadow:0 12px 40px rgba(0,0,0,0.35)}
+.doc-card:hover::before{opacity:1}
+.doc-row{display:flex;gap:16px;align-items:flex-start}
+.doc-photo{width:72px;height:72px;border-radius:16px;object-fit:cover;flex-shrink:0;background:var(--surface)}
+.doc-photo-placeholder{
+  width:72px;height:72px;border-radius:16px;
+  background:linear-gradient(135deg,#1a0008,#3d0015);
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-family:'Playfair Display',serif;
+  font-size:28px;font-weight:900;flex-shrink:0;
+}
+.doc-name{font-size:15px;font-weight:700;color:var(--white);margin-bottom:3px}
+.doc-spec{font-size:12px;color:var(--red);font-weight:600;margin-bottom:2px}
+.doc-exp{font-size:11px;color:var(--muted);line-height:1.5}
+.doc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.doc-tag{
+  display:inline-block;background:var(--glass);
+  color:var(--muted2);font-size:10px;font-weight:700;
+  padding:4px 10px;border-radius:8px;letter-spacing:.3px;
+  border:1px solid var(--border);
+}
+.doc-tag.head{background:rgba(192,0,26,0.12);color:rgba(255,100,100,0.9);border-color:rgba(192,0,26,0.2)}
+.doc-meta{
+  display:flex;gap:0;margin-top:16px;padding-top:14px;
+  border-top:1px solid var(--border);
+}
+.dm-item{
+  flex:1;text-align:center;
+  border-right:1px solid var(--border);
+}
+.dm-item:last-child{border:none}
+.dm-val{font-size:17px;font-weight:700;color:var(--white)}
+.dm-lbl{font-size:10px;color:var(--muted);margin-top:2px;font-weight:500}
+.btn-book{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  border:none;border-radius:12px;color:white;
+  font-size:13px;font-weight:700;margin-top:14px;
+  transition:all .25s;box-shadow:0 4px 16px var(--red-glow);
+}
+.btn-book:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(192,0,26,0.45)}
+
+/* SERVICES — NEW PREMIUM DESIGN */
+.svc-section{margin-bottom:32px}
+.svc-cat-header{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:16px;
+}
+.svc-cat-icon{
+  width:44px;height:44px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(192,0,26,0.18),rgba(139,0,0,0.1));
+  border:1px solid rgba(192,0,26,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+}
+.svc-cat-title{
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-weight:700;color:var(--white);
+  letter-spacing:-0.3px;
+}
+.svc-cat-count{
+  font-size:11px;color:var(--muted);font-weight:500;margin-top:2px;
+}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.svc-card{
+  background:var(--card);border-radius:16px;
+  border:1px solid var(--border);
+  padding:20px;
+  display:flex;flex-direction:column;gap:14px;
+  transition:all .3s;position:relative;overflow:hidden;
+  cursor:pointer;
+}
+.svc-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--red),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.svc-card:hover{
+  border-color:rgba(192,0,26,0.3);
+  box-shadow:0 10px 40px rgba(0,0,0,0.35);
+  transform:translateY(-2px);
+}
+.svc-card:hover::before{opacity:1}
+.svc-card-top{display:flex;align-items:flex-start;gap:14px}
+.svc-icon-wrap{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  background:rgba(192,0,26,0.08);border:1px solid rgba(192,0,26,0.15);
+  display:flex;align-items:center;justify-content:center;
+}
+.svc-icon-wrap svg{width:20px;height:20px;fill:var(--red);opacity:.85}
+.svc-card-body{flex:1}
+.svc-name{
+  font-size:15px;font-weight:700;color:var(--white);
+  margin-bottom:4px;line-height:1.3;
+}
+.svc-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.svc-card-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--border);padding-top:12px;
+}
+.svc-dur-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--glass);border:1px solid var(--border);
+  padding:5px 10px;border-radius:20px;
+  font-size:11px;color:var(--muted2);font-weight:500;
+}
+.svc-dur-badge svg{width:11px;height:11px;fill:var(--muted);flex-shrink:0}
+.svc-price{
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-weight:900;color:var(--red);
+  white-space:nowrap;
+}
+.svc-price.free{
+  color:var(--green);
+  font-size:15px;font-weight:700;
+  font-family:'Outfit',sans-serif;
+}
+.svc-book-hint{
+  font-size:10px;color:var(--muted);font-weight:500;
+  text-align:right;
+  opacity:0;transition:opacity .2s;
+  letter-spacing:.3px;
+}
+.svc-card:hover .svc-book-hint{opacity:1}
+
+/* BOOKING */
+.booking-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.booking-layout{grid-template-columns:1fr}}
+.book-step{
+  background:var(--card);border-radius:var(--r);
+  border:1px solid var(--border);padding:24px;
+  margin-bottom:0;
+}
+.book-step-head{
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+  padding-bottom:16px;border-bottom:1px solid var(--border);
+}
+.bsh-num{
+  width:30px;height:30px;
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:white;font-size:13px;font-weight:800;flex-shrink:0;
+  box-shadow:0 4px 14px var(--red-glow);
+}
+.bsh-title{font-size:15px;font-weight:700;color:var(--white)}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 15px;border:1.5px solid var(--border);
+  border-radius:30px;font-size:13px;font-weight:600;
+  color:var(--muted2);background:transparent;
+  margin:3px;cursor:pointer;transition:all .25s;
+}
+.chip:hover{border-color:rgba(192,0,26,0.4);color:var(--white)}
+.chip.sel{
+  background:rgba(192,0,26,0.12);
+  border-color:var(--red);color:rgba(255,150,150,0.95);
+}
+.date-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.date-cell{
+  background:var(--glass);border:1.5px solid var(--border);
+  border-radius:10px;padding:8px 2px;text-align:center;
+  cursor:pointer;transition:all .2s;
+}
+.date-cell:hover{border-color:rgba(192,0,26,0.4)}
+.date-cell.sel{
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  border-color:var(--red);
+  box-shadow:0 4px 14px var(--red-glow);
+}
+.date-cell .dn{font-size:9px;font-weight:600;opacity:.45;color:inherit;letter-spacing:.5px}
+.date-cell .dd{font-size:15px;font-weight:800;color:inherit}
+.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.time-cell{
+  background:var(--glass);border:1.5px solid var(--border);
+  border-radius:10px;padding:11px 4px;text-align:center;
+  cursor:pointer;font-size:12px;font-weight:700;transition:all .2s;color:var(--muted2);
+}
+.time-cell:hover{border-color:rgba(192,0,26,0.4);color:var(--white)}
+.time-cell.sel{
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  border-color:var(--red);color:white;
+  box-shadow:0 4px 14px var(--red-glow);
+}
+.time-cell.busy{
+  background:transparent;color:rgba(255,255,255,0.15);
+  cursor:not-allowed;text-decoration:line-through;font-size:10px;
+  border-color:rgba(255,255,255,0.04);
+}
+.btn-confirm{
+  width:100%;padding:16px;
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  border:none;border-radius:14px;color:white;
+  font-size:15px;font-weight:800;margin-top:16px;
+  transition:all .3s;
+  box-shadow:0 8px 28px rgba(192,0,26,0.4);
+  letter-spacing:.5px;
+}
+.btn-confirm:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(192,0,26,0.5)}
+.confirm-box{
+  background:var(--card);border-radius:20px;
+  border:2px solid var(--red);padding:32px;
+  text-align:center;margin-top:16px;
+  animation:popIn .45s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 60px rgba(192,0,26,0.15);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.confirm-check{
+  width:64px;height:64px;
+  background:linear-gradient(135deg,var(--red),var(--dark-red,#8b0000));
+  border-radius:50%;display:flex;align-items:center;
+  justify-content:center;margin:0 auto 18px;
+  box-shadow:0 0 40px var(--red-glow);
+}
+.confirm-check svg{width:30px;height:30px;fill:none;stroke:white;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.confirm-box h3{
+  font-family:'Playfair Display',serif;
+  font-size:26px;color:var(--white);margin-bottom:6px;
+}
+.confirm-box p{font-size:14px;color:var(--muted)}
+.confirm-rows{
+  background:var(--glass);border-radius:12px;
+  padding:16px 18px;margin:18px 0;text-align:left;
+  border:1px solid var(--border);
+}
+.cr{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.cr:last-child{border:none}
+.cr .crl{color:var(--muted)}
+.cr .crv{font-weight:700;color:var(--white)}
+
+/* MY APPOINTMENTS */
+.apt-list{display:grid;gap:12px}
+.apt-card{
+  background:var(--card);border-radius:var(--r);
+  border:1px solid var(--border);padding:20px 22px;
+  position:relative;overflow:hidden;transition:all .25s;
+  display:flex;align-items:flex-start;gap:18px;
+}
+.apt-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.apt-card:hover{box-shadow:0 8px 32px rgba(0,0,0,0.3);border-color:var(--border2)}
+.apt-date-block{
+  background:rgba(192,0,26,0.1);border:1px solid rgba(192,0,26,0.2);
+  border-radius:12px;padding:12px 14px;text-align:center;
+  min-width:60px;flex-shrink:0;
+}
+.adb-d{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--white);line-height:1}
+.adb-m{font-size:10px;color:rgba(192,0,26,0.9);font-weight:700;letter-spacing:1px;margin-top:2px}
+.apt-info{flex:1}
+.apt-svc{font-size:16px;font-weight:700;color:var(--white);margin-bottom:6px}
+.apt-meta{display:flex;flex-wrap:wrap;gap:6px}
+.apt-chip{
+  background:var(--glass);padding:5px 11px;
+  border-radius:8px;font-size:11px;color:var(--muted2);
+  border:1px solid var(--border);font-weight:500;
+}
+.apt-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.apt-status{font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;letter-spacing:.3px}
+.apt-status.pending{background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2)}
+.apt-status.confirmed{background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.2)}
+.apt-status.done{background:rgba(99,102,241,0.1);color:#818cf8;border:1px solid rgba(99,102,241,0.2)}
+.btn-cancel{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:7px 14px;border-radius:9px;
+  font-size:12px;font-weight:600;transition:all .2s;
+}
+.btn-cancel:hover{border-color:rgba(192,0,26,0.4);color:rgba(255,100,100,.8)}
+.empty-state{text-align:center;padding:60px 20px}
+.empty-state .es-icon{width:64px;height:64px;border-radius:20px;background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.empty-state .es-icon svg{width:28px;height:28px;fill:var(--muted)}
+.empty-state .es-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--white);margin-bottom:8px}
+.empty-state p{font-size:14px;color:var(--muted)}
+
+/* ============================================
+   DOCTOR APP
+   ============================================ */
+#doctorApp{background:var(--dark2)}
+.d-nav{
+  background:var(--dark);height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+}
+.d-nav-brand{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:900;color:var(--white);
+}
+.d-nav-brand em{color:var(--red);font-style:normal}
+.d-nav-info{display:flex;align-items:center;gap:12px}
+.d-nav-name{font-size:13px;color:var(--muted);font-weight:500}
+.d-nav-avatar-ph{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red),#8b0000);
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-size:14px;font-weight:700;
+  box-shadow:0 0 16px var(--red-glow);
+}
+
+/* DOCTOR HEADER */
+.d-header{
+  background:var(--dark);
+  border-bottom:1px solid var(--border);
+  padding:28px 32px 0;
+}
+.d-header-top{display:flex;align-items:flex-start;gap:18px;margin-bottom:24px}
+.d-header-avatar{
+  width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(135deg,#1a0008,#3d0015);
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-family:'Playfair Display',serif;
+  font-size:24px;font-weight:900;flex-shrink:0;
+  overflow:hidden;
+}
+.d-header-avatar img{width:100%;height:100%;object-fit:cover}
+.d-header-info{flex:1}
+.d-header h2{
+  font-family:'Playfair Display',serif;
+  font-size:26px;font-weight:900;color:var(--white);
+  margin-bottom:4px;letter-spacing:-0.5px;
+}
+.d-header p{font-size:13px;color:var(--muted);font-weight:500}
+.d-header-badge{
+  display:inline-flex;align-items:center;gap:6px;margin-top:6px;
+  background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);
+  color:#22c55e;padding:4px 12px;border-radius:30px;font-size:11px;font-weight:700;
+}
+.d-header-badge::before{content:'';font-size:8px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* DOCTOR STATS */
+.d-stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--border);
+}
+.d-stat{
+  padding:18px 0;text-align:center;
+  border-right:1px solid var(--border);
+  transition:background .2s;
+}
+.d-stat:last-child{border:none}
+.d-stat:hover{background:rgba(255,255,255,0.02)}
+.d-stat .dsn{
+  font-family:'Playfair Display',serif;
+  font-size:28px;font-weight:900;color:var(--white);
+  line-height:1;
+}
+.d-stat.red .dsn{color:var(--red)}
+.d-stat.green .dsn{color:var(--green)}
+.d-stat.blue .dsn{color:var(--blue)}
+.d-stat .dsl{
+  font-size:10px;color:var(--muted);
+  letter-spacing:1px;text-transform:uppercase;
+  margin-top:4px;font-weight:600;
+}
+
+/* DOCTOR CONTENT */
+.d-content{padding:32px;max-width:100%;padding-bottom:48px}
+.d-tabs{display:flex;gap:8px;margin-bottom:24px}
+.d-tab{
+  padding:9px 20px;border-radius:30px;
+  border:1.5px solid var(--border);background:transparent;
+  font-size:13px;font-weight:700;color:var(--muted);transition:all .25s;
+}
+.d-tab.active{background:var(--white);color:var(--dark);border-color:var(--white)}
+.d-tab:hover:not(.active){border-color:var(--border2);color:var(--muted2)}
+
+/* APPOINTMENT CARDS - DOCTOR */
+.d-apt-list{display:grid;gap:12px}
+.d-apt{
+  background:var(--card);border-radius:var(--r);
+  padding:20px 22px;border:1px solid var(--border);
+  display:flex;gap:16px;align-items:center;
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.d-apt:hover{box-shadow:0 8px 32px rgba(0,0,0,0.3);border-color:var(--border2)}
+.d-apt-time{
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:12px;padding:12px 14px;text-align:center;
+  min-width:66px;flex-shrink:0;
+}
+.dat{font-size:18px;font-weight:900;color:var(--white);font-family:'Playfair Display',serif}
+.dad{font-size:10px;opacity:.4;letter-spacing:.5px;color:var(--white);margin-top:2px;font-weight:500}
+.d-apt-info{flex:1}
+.d-apt-info h4{font-size:15px;font-weight:700;color:var(--white);margin-bottom:4px}
+.d-apt-info p{font-size:13px;color:var(--muted);font-weight:500}
+.d-apt-svc-badge{
+  display:inline-block;background:rgba(192,0,26,0.1);
+  border:1px solid rgba(192,0,26,0.2);color:rgba(255,100,100,0.8);
+  padding:3px 10px;border-radius:8px;font-size:11px;
+  font-weight:700;margin-top:5px;
+}
+.d-apt-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.d-status{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.d-status.new{background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2)}
+.d-status.done{background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.2)}
+.d-status.coming{background:rgba(59,130,246,0.1);color:#60a5fa;border:1px solid rgba(59,130,246,0.2)}
+.btn-done{
+  background:transparent;border:1.5px solid var(--border);
+  color:var(--muted2);padding:7px 16px;border-radius:9px;
+  font-size:12px;font-weight:700;transition:all .25s;
+}
+.btn-done:hover{background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.4);color:#22c55e}
+
+/* TODAY SECTION */
+.today-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.today-date{
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-weight:700;color:var(--white);
+}
+.today-day{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--card);color:var(--white);
+  padding:14px 24px;border-radius:14px;
+  font-size:13px;font-weight:600;
+  z-index:9999;opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  white-space:nowrap;border:1px solid var(--border);
+  border-left:3px solid var(--red);
+  box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* GRID ADJUSTMENTS */
+@media(max-width:1100px){
+  .doc-grid{grid-template-columns:1fr}
+  .ba-grid{grid-template-columns:repeat(2,1fr)}
+  .history-timeline{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .welcome-left{display:none}
+  .welcome-right{width:100%;padding:32px 24px}
+  #welcomeScreen{flex-direction:column}
+  .c-content,.d-content{padding:16px}
+  .hero-inner{padding:24px}
+  .hero-inner h2{font-size:28px}
+  .hero-stats{gap:20px}
+  .c-nav,.d-nav{padding:0 16px}
+  .c-tabs{padding:0 12px}
+  .date-grid{grid-template-columns:repeat(5,1fr)}
+  .doc-grid{grid-template-columns:1fr}
+  .ba-grid{grid-template-columns:1fr 1fr}
+  .d-stats-row{grid-template-columns:repeat(2,1fr)}
+  .d-content{padding:16px}
+  .booking-layout{grid-template-columns:1fr}
+}
+</style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+
+<!-- ===== WELCOME SCREEN ===== -->
+<div id="welcomeScreen" class="screen active">
+  <div class="welcome-left">
+    <div class="wl-brand">
+      <div class="wl-logo">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C9.5 2 7.5 4 7.5 4S6 2 4.5 2C2.5 2 1 3.8 1 6c0 4.5 5 9 11 14C18 15 23 10.5 23 6c0-2.2-1.5-4-3.5-4C18 2 16.5 4 16.5 4S14.5 2 12 2z"/></svg>
+      </div>
+      <h1 style="font-size:52px;letter-spacing:2px;">DR.<em>AYAZHAN</em></h1>
+      <p style="font-size:14px;letter-spacing:4px;color:var(--red);font-weight:700;">СТОМАТОЛОГИЯЛЫҚ КЛИНИКА · АЛМАТЫ</p>
+      <div style="width:80px;height:3px;background:linear-gradient(90deg,var(--red),transparent);margin-top:14px;border-radius:2px;"></div>
+    </div>
+    <div class="wl-tagline">
+      <h2>Сіздің күлімсірегеніңіз — біздің мақтанышымыз</h2>
+      <p>Кәсіби стоматологиялық қызмет. Заманауи технологиялар. Жылы атмосфера. Алматыдағы ең сенімді клиника — 2008 жылдан бастап.</p>
+    </div>
+    <div class="wl-awards">
+      <span class="wl-award"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Алматы жылдың клиникасы 2018</span>
+      <span class="wl-award"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>ISO 9001 Сертификат</span>
+    </div>
+    <div class="wl-stats">
+      <div class="wl-stat">
+        <div class="wl-stat-n">15<em>+</em></div>
+        <div class="wl-stat-l">Жыл тәжірибе</div>
+      </div>
+      <div class="wl-stat">
+        <div class="wl-stat-n">10</div>
+        <div class="wl-stat-l">Маман дәрігер</div>
+      </div>
+      <div class="wl-stat">
+        <div class="wl-stat-n">5000<em>+</em></div>
+        <div class="wl-stat-l">Бақытты пациент</div>
+      </div>
+    </div>
+  </div>
+  <div class="welcome-right">
+    <div style="text-align:center;margin-bottom:20px;margin-top:8px;">
+      <div style="font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--white);letter-spacing:2px;line-height:1;">DR.<span style="color:var(--red);">AYAZHAN</span></div>
+      <div style="font-size:12px;font-weight:700;color:var(--red);letter-spacing:6px;text-transform:uppercase;margin-top:6px;">Стоматология</div>
+      <div style="width:50px;height:2px;background:linear-gradient(90deg,var(--red),transparent);margin:10px auto 0;border-radius:2px;"></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="showAuth('login',this)">Кіру</button>
+      <button class="auth-tab" onclick="showAuth('register',this)">Тіркелу</button>
+      <button class="auth-tab" onclick="showAuth('doctor',this)">Дәрігер</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="authLogin">
+      
+      <div class="f-group"><label>Телефон</label><input type="text" id="l-phone" placeholder="+7 777 000 00 00"></div>
+      <div class="f-group"><label>Туған күн (пароль ретінде)</label><input type="text" id="l-bdate" placeholder="01.01.1990"></div>
+      <button class="btn-auth" onclick="clientLogin()">Кіру </button>
+      <p class="auth-switch">Аккаунт жоқ па? <a onclick="showAuth('register',null)">Тіркелу</a></p>
+    </div>
+    <!-- REGISTER -->
+    <div id="authRegister" style="display:none">
+      
+      <div class="f-row">
+        <div class="f-group"><label>Аты</label><input type="text" id="r-fname" placeholder="Айгерім"></div>
+        <div class="f-group"><label>Тегі</label><input type="text" id="r-lname" placeholder="Бекова"></div>
+      </div>
+      <div class="f-group"><label>Телефон</label><input type="text" id="r-phone" placeholder="+7 777 000 00 00"></div>
+      <div class="f-group"><label>Туған күн (пароль болады)</label><input type="text" id="r-bdate" placeholder="01.01.1990"></div>
+      <button class="btn-auth" onclick="clientRegister()">Тіркелу </button>
+      <p class="auth-switch">Аккаунт бар ма? <a onclick="showAuth('login',null)">Кіру</a></p>
+    </div>
+    <!-- DOCTOR LOGIN -->
+    <div id="authDoctor" style="display:none">
+      
+      <div class="doc-credentials">
+        <p>Тест аккаунттары — басу арқылы толтыру</p>
+        <div class="doc-cred-item" onclick="fillDoc('ayazhan','ayazhan2008')"><span>Аяжан Нұрланқызы</span><code>ayazhan / ayazhan2008</code></div>
+        <div class="doc-cred-item" onclick="fillDoc('askar','askar1234')"><span>Асқар Жүсіпов</span><code>askar / askar1234</code></div>
+        <div class="doc-cred-item" onclick="fillDoc('dina','dina2015')"><span>Дина Серікова</span><code>dina / dina2015</code></div>
+        <div class="doc-cred-item" onclick="fillDoc('marat','marat9090')"><span>Марат Алиев</span><code>marat / marat9090</code></div>
+      </div>
+      <div class="f-group"><label>Логин</label><input type="text" id="d-login" placeholder="login"></div>
+      <div class="f-group"><label>Пароль</label><input type="password" id="d-pass" placeholder="••••••••"></div>
+      <button class="btn-auth" onclick="doctorLogin()">Кіру </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CLIENT APP ===== -->
+<div id="clientApp" class="screen">
+  <div class="c-nav">
+    <div class="c-nav-brand">DR.<em>AYAZHAN</em></div>
+    <div class="c-nav-right">
+      <div class="c-nav-avatar" id="cNavAv">А</div>
+      <span class="c-nav-user" id="cNavName">Клиент</span>
+      <button class="c-nav-logout" onclick="logout()">Шығу</button>
+    </div>
+  </div>
+  <div class="c-tabs">
+    <button class="c-tab active" onclick="cTab('home',this)">
+      <svg class="c-tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Басты бет
+    </button>
+    <button class="c-tab" onclick="cTab('doctors',this)">
+      <svg class="c-tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Дәрігерлер
+    </button>
+    <button class="c-tab" onclick="cTab('services',this)">
+      <svg class="c-tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H9v-3H6v-2h3v-3h2v3h3v2h-3v3zm5-7h-2V8h-2V6h4v4z"/></svg>Қызметтер
+    </button>
+    <button class="c-tab" onclick="cTab('booking',this)">
+      <svg class="c-tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zm-7-9H9v5h5v-5z"/></svg>Жазылу
+    </button>
+    <button class="c-tab" onclick="cTab('myapts',this)">
+      <svg class="c-tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"/></svg>Жазылымдарым
+    </button>
+  </div>
+  <div class="c-content">
+
+    <!-- HOME -->
+    <div id="cHome" class="page active">
+      <div class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-glow2"></div>
+        <div class="hero-deco">
+          <svg viewBox="0 0 100 100"><path d="M50 5C35 5 22 18 22 18S15 5 8 5C-2 5-5 15-5 22c0 22 28 44 55 73C77 66 110 44 110 22c0-7-3-17-13-17C90 5 78 18 78 18S65 5 50 5z"/></svg>
+        </div>
+        <div class="hero-inner">
+          <div class="hero-badge">Алматының ең жоғары рейтингті клиникасы</div>
+          <h2 id="heroGreet">Сәлем!</h2>
+          <p>Бізге сеніңіз — жоғары сапа, жылы атмосфера</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><div class="hs-n">15<em>+</em></div><div class="hs-l">Жыл тәжірибе</div></div>
+            <div class="hero-stat"><div class="hs-n">10</div><div class="hs-l">Мамандар</div></div>
+            <div class="hero-stat"><div class="hs-n">5000<em>+</em></div><div class="hs-l">Пациенттер</div></div>
+            <div class="hero-stat"><div class="hs-n">4.9</div><div class="hs-l">Рейтинг</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="card card-pad" style="margin-bottom:24px">
+        <div class="sec-label">Бізбен байланыс</div>
+        <div class="contact-row">
+          <button class="c-link wa" onclick="openLink('https://wa.me/77021675951?text=Сәлеметсіз%20бе%2C%20Dr.Ayazhan%20клиникасына%20хабарласқым%20келеді')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.555 4.123 1.528 5.855L0 24l6.335-1.502A11.956 11.956 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.652-.502-5.178-1.381l-.372-.217-3.761.894.928-3.674-.234-.389A9.954 9.954 0 012 12c0-5.514 4.486-10 10-10s10 4.486 10 10-4.486 10-10 10z"/></svg>
+            WhatsApp
+          </button>
+          <button class="c-link ig" onclick="openLink('https://www.instagram.com/dr.ayazhan_aidynbekkyzy?igsh=M242eW01YjhhYmlh')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            Instagram
+          </button>
+          <button class="c-link" onclick="toggleMap()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            Мекен-жай
+          </button>
+          <button class="c-link" onclick="toggleWorkTime()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+            Жұмыс уақыты
+          </button>
+          <button class="c-link" onclick="openLink('tel:87021675951')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            87021675951
+          </button>
+        </div>
+        <!-- Map Section -->
+        <div id="mapSection" style="display:none;margin-top:16px;border-radius:16px;overflow:hidden;border:1px solid var(--border);">
+          <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2906.123!2d76.9456!3d43.2389!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38836f0e7c0c0c0c%3A0x0!2z0JDQu9C80LDRgtGB0LrQuNC1INCw0LrQsNC00LXQvNC40Y8gMTUsINCa0LDQt9Cw0YXRgdGC0LDQvQ!5e0!3m2!1skk!2skz!4v1700000000000!5m2!1skk!2skz" 
+            width="100%" 
+            height="280" 
+            style="border:0;display:block;border-radius:16px;" 
+            allowfullscreen="" 
+            loading="lazy" 
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+          <div style="padding:14px 18px;background:var(--glass);border-top:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--red)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+              <span style="font-size:14px;color:var(--white);font-weight:600;">Алматы, Абай даңғылы 15, кабинет 204</span>
+            </div>
+            <div style="margin-top:6px;font-size:12px;color:var(--muted);padding-left:26px;">Медеу ауданы, Алматы қаласы</div>
+          </div>
+        </div>
+        <!-- Work Time Section -->
+        <div id="workTimeSection" style="display:none;margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 22px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--red)"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+            <span style="font-size:15px;color:var(--white);font-weight:700;">Жұмыс уақыты</span>
+          </div>
+          <div style="display:grid;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--glass);border-radius:10px;border:1px solid var(--border);">
+              <span style="font-size:13px;color:var(--muted2);font-weight:600;">Дүйсенбі – Жұма</span>
+              <span style="font-size:14px;color:var(--white);font-weight:700;">09:00 – 19:00</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--glass);border-radius:10px;border:1px solid var(--border);">
+              <span style="font-size:13px;color:var(--muted2);font-weight:600;">Сенбі</span>
+              <span style="font-size:14px;color:var(--white);font-weight:700;">10:00 – 17:00</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(192,0,26,0.08);border-radius:10px;border:1px solid rgba(192,0,26,0.2);">
+              <span style="font-size:13px;color:rgba(255,100,100,0.9);font-weight:600;">Жексенбі</span>
+              <span style="font-size:14px;color:var(--red);font-weight:700;">Демалыс</span>
+            </div>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;">
+            <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;"></span>
+            <span style="font-size:12px;color:var(--muted2);font-weight:500;">Қазіргі уақытта: <span style="color:#22c55e;font-weight:700;">Ашық</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clinic History -->
+      <div class="history-block">
+        <div class="hb-header">
+          <div class="hb-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div>
+            <div class="hb-title">Клиника туралы</div>
+            <div class="hb-sub">DR.AYAZHAN тарихы · 2008–қазір</div>
+          </div>
+        </div>
+        <div class="history-text">
+          DR.AYAZHAN стоматологиялық клиникасы 2008 жылы Алматы қаласында ашылды. Негізін қалаушы — бас дәрігер Аяжан Нұрланқызы, Алматы мемлекеттік медицина университетін үздік бітірген, Германия мен Кореяда тағылымдамадан өткен маман.
+          <br><br>
+          Клиника ашылған күннен бастап «сапа, жайлылық және пациентке деген қамқорлық» қағидасын ұстанады. Қазір бізде 10 мамандандырылған дәрігер жұмыс істейді.
+        </div>
+        <div class="history-timeline">
+          <div class="hm-card"><div class="hm-year">2008</div><div class="hm-text">Клиника ашылды. 3 дәрігер, 1 кабинет</div></div>
+          <div class="hm-card"><div class="hm-year">2013</div><div class="hm-text">Кеңейту. КТ аппарат, имплантология бөлімі</div></div>
+          <div class="hm-card"><div class="hm-year">2018</div><div class="hm-text">10 жылдық мерей. Алматы жылдың клиникасы</div></div>
+          <div class="hm-card"><div class="hm-year">2023</div><div class="hm-text">Цифрлық стоматология, онлайн жазылу жүйесі</div></div>
+        </div>
+      </div>
+
+      <!-- Before After -->
+      <div class="ba-section">
+        <div class="sec-label" style="margin-bottom:14px">Жұмыс нәтижелері — До и после</div>
+        <div class="ba-tabs">
+          <button class="ba-tab active" onclick="baFilter('all',this)">Барлығы</button>
+          <button class="ba-tab" onclick="baFilter('whitening',this)">Ағарту</button>
+          <button class="ba-tab" onclick="baFilter('veneer',this)">Виниры</button>
+          <button class="ba-tab" onclick="baFilter('braces',this)">Брекет</button>
+          <button class="ba-tab" onclick="baFilter('implant',this)">Имплант</button>
+        </div>
+        <div class="ba-grid" id="baGrid"></div>
+      </div>
+    </div>
+
+    <!-- DOCTORS -->
+    <div id="cDoctors" class="page">
+      <div class="sec-label" style="margin-bottom:20px">Біздің мамандар командасы</div>
+      <div class="doc-grid" id="docList"></div>
+    </div>
+
+    <!-- SERVICES -->
+    <div id="cServices" class="page">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 32px;margin-bottom:28px;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(192,0,26,0.12),transparent 70%);pointer-events:none;"></div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">Біздің қызметтер</div>
+        <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--white);margin-bottom:8px;line-height:1.2;">Кәсіби стоматология<br><em style="color:var(--red);font-style:normal;">ең жақсы бағада</em></div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:22px;">Барлық бағалар 1 процедураға арналған.</div>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:30px;padding:7px 16px;">
+            <span style="color:#22c55e;font-size:13px;">+</span>
+            <span style="font-size:12px;color:var(--muted2);font-weight:600;">Консультация тегін</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:30px;padding:7px 16px;">
+            <span style="color:#60a5fa;font-size:13px;">+</span>
+            <span style="font-size:12px;color:var(--muted2);font-weight:600;">Онлайн жазылу 24/7</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(192,0,26,0.08);border:1px solid rgba(192,0,26,0.2);border-radius:30px;padding:7px 16px;">
+            <span style="color:rgba(255,100,100,0.9);font-size:13px;">+</span>
+            <span style="font-size:12px;color:var(--muted2);font-weight:600;">10 маман дәрігер</span>
+          </div>
+        </div>
+      </div>
+      <div id="svcList"></div>
+    </div>
+
+    <!-- BOOKING -->
+    <div id="cBooking" class="page">
+      <div class="sec-label" style="margin-bottom:20px">Дәрігерге жазылу</div>
+      <div class="booking-layout">
+        <div>
+          <div class="book-step" style="margin-bottom:16px">
+            <div class="book-step-head"><div class="bsh-num">1</div><div class="bsh-title">Қызмет таңдаңыз</div></div>
+            <div id="bkSvcChips"></div>
+          </div>
+          <div class="book-step" style="margin-bottom:16px">
+            <div class="book-step-head"><div class="bsh-num">2</div><div class="bsh-title">Дәрігер таңдаңыз</div></div>
+            <div id="bkDocChips"></div>
+          </div>
+        </div>
+        <div>
+          <div class="book-step" style="margin-bottom:16px">
+            <div class="book-step-head"><div class="bsh-num">3</div><div class="bsh-title">Күн таңдаңыз</div></div>
+            <div class="date-grid" id="bkDateGrid"></div>
+          </div>
+          <div class="book-step">
+            <div class="book-step-head"><div class="bsh-num">4</div><div class="bsh-title">Уақыт таңдаңыз</div></div>
+            <div class="time-grid" id="bkTimeGrid"></div>
+          </div>
+          <button class="btn-confirm" onclick="doBook()">Жазылуды растау </button>
+          <div id="bkConfirm" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY APPOINTMENTS -->
+    <div id="cMyapts" class="page">
+      <div class="sec-label" style="margin-bottom:20px">Менің жазылымдарым</div>
+      <div class="apt-list" id="myAptList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DOCTOR APP ===== -->
+<div id="doctorApp" class="screen">
+  <div class="d-nav">
+    <div class="d-nav-brand">DR.<em>AYAZHAN</em></div>
+    <div class="d-nav-info">
+      <div class="d-nav-avatar-ph" id="dNavAvatar">А</div>
+      <span class="d-nav-name" id="dNavName">Дәрігер</span>
+      <button class="c-nav-logout" onclick="logout()" style="margin-left:8px">Шығу</button>
+    </div>
+  </div>
+  <div class="d-header">
+    <div class="d-header-top">
+      <div class="d-header-avatar" id="dHeaderAvatar"></div>
+      <div class="d-header-info">
+        <h2 id="dHeaderTitle">Дәрігер кабинеті</h2>
+        <p id="dHeaderSub">Стоматолог</p>
+        <span class="d-header-badge">Онлайн</span>
+      </div>
+    </div>
+    <div class="d-stats-row" id="dStatRow"></div>
+  </div>
+  <div class="d-content">
+    <div class="today-header">
+      <div>
+        <div class="today-date" id="todayDateStr"></div>
+        <div class="today-day" id="todayDayStr"></div>
+      </div>
+    </div>
+    <div class="d-tabs" id="dFilterTabs">
+      <button class="d-tab active" onclick="dFilter('all',this)">Барлығы</button>
+      <button class="d-tab" onclick="dFilter('today',this)">Бүгін</button>
+      <button class="d-tab" onclick="dFilter('upcoming',this)">Алдағы</button>
+      <button class="d-tab" onclick="dFilter('done',this)">Аяқталды</button>
+    </div>
+    <div class="d-apt-list" id="dAptList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ==================== DATA ====================
+let DB = {
+  clients: JSON.parse(localStorage.getItem('da_clients')||'[]'),
+  appointments: JSON.parse(localStorage.getItem('da_apts')||'[]'),
+};
+let currentUser = null;
+let currentDoctor = null;
+let bk = {svc:null,doc:null,date:null,time:null};
+
+const DOCTORS = [
+  {id:'ayazhan',login:'ayazhan',pass:'ayazhan2008',name:'Аяжан Нұрланқызы',spec:'Бас дәрігер / Ортодонт',exp:15,patients:520,rating:5.0,tag:'Бас дәрігер',tagClass:'head',about:'Жоғары санатты ортопед, Германия мен Корея тағылымдамасы',photo:'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=200&h=200&fit=crop&crop=face'},
+  {id:'askar',login:'askar',pass:'askar1234',name:'Асқар Жүсіпов',spec:'Терапевт стоматолог',exp:10,patients:340,rating:4.8,tag:'Терапевт',tagClass:'',about:'Кариес, пломба, каналды емдеу маманы',photo:'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=200&h=200&fit=crop&crop=face'},
+  {id:'dina',login:'dina',pass:'dina2015',name:'Дина Серікова',spec:'Балалар стоматологы',exp:8,patients:280,rating:4.9,tag:'Балалар дәрігері',tagClass:'head',about:'0-17 жас балаларды емдеу, алғаш тіс, фтор',photo:'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=200&h=200&fit=crop&crop=face'},
+  {id:'marat',login:'marat',pass:'marat9090',name:'Марат Алиев',spec:'Хирург-стоматолог',exp:12,patients:230,rating:4.7,tag:'Хирург',tagClass:'',about:'Тіс жұлу, имплант орнату, сүйек пластикасы',photo:'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=200&h=200&fit=crop&crop=face'},
+  {id:'saule',login:'saule',pass:'saule7777',name:'Сауле Омарова',spec:'Ортодонт',exp:9,patients:200,rating:4.8,tag:'Ортодонт',tagClass:'',about:'Брекет жүйесі, элайнер, тіс түзету',photo:'https://images.unsplash.com/photo-1527613426441-4da17471b66d?w=200&h=200&fit=crop&crop=face'},
+  {id:'berik',login:'berik',pass:'berik5555',name:'Берік Тасболатов',spec:'Пародонтолог',exp:7,patients:160,rating:4.7,tag:'Пародонт',tagClass:'',about:'Қызылет ауруы, пародонтит емдеу',photo:'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=200&h=200&fit=crop&crop=face'},
+  {id:'aigulnur',login:'aigulnur',pass:'aigul2020',name:'Айгүлнұр Нұрова',spec:'Эстетикалық стоматология',exp:6,patients:190,rating:4.9,tag:'Эстетика',tagClass:'',about:'Тіс ағарту, виниры, люминирлер',photo:'https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=200&h=200&fit=crop&crop=face'},
+  {id:'timur',login:'timur',pass:'timur3030',name:'Тимур Есентаев',spec:'Эндодонтист',exp:11,patients:150,rating:4.8,tag:'Эндодонт',tagClass:'',about:'Тамыр каналдарын емдеу маманы',photo:'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=200&h=200&fit=crop&crop=face'},
+  {id:'zhanar',login:'zhanar',pass:'zhanar0101',name:'Жанар Қасымова',spec:'Рентгенолог',exp:5,patients:400,rating:4.6,tag:'Диагностика',tagClass:'',about:'КТ, рентген, цифрлық диагностика',photo:'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=200&h=200&fit=crop&crop=face&q=50&sat=-50'},
+  {id:'serik',login:'serik',pass:'serik6666',name:'Серік Бекжанов',spec:'Протезист',exp:14,patients:260,rating:4.9,tag:'Протезист',tagClass:'',about:'Тіс протезі, коронка, жасанды тіс жасау',photo:'https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=200&h=200&fit=crop&crop=face'},
+];
+
+const SERVICES = [
+  {cat:'Диагностика',items:[
+    {name:'Консультация',dur:'30 мин',price:'Тегін'},
+    {name:'Рентген (1 тіс)',dur:'15 мин',price:'2 000 ₸'},
+    {name:'КТ сканер',dur:'20 мин',price:'15 000 ₸'},
+  ]},
+  {cat:'Емдеу',items:[
+    {name:'Кариес емдеу',dur:'60 мин',price:'18 000 ₸'},
+    {name:'Каналды емдеу',dur:'90 мин',price:'35 000 ₸'},
+    {name:'Тіс тастарын алу',dur:'45 мин',price:'12 000 ₸'},
+  ]},
+  {cat:'Эстетика',items:[
+    {name:'Тіс ағарту',dur:'90 мин',price:'45 000 ₸'},
+    {name:'Винир (1 тіс)',dur:'120 мин',price:'65 000 ₸'},
+    {name:'Air Flow тазалау',dur:'60 мин',price:'15 000 ₸'},
+  ]},
+  {cat:'Хирургия',items:[
+    {name:'Тіс жұлу',dur:'30 мин',price:'10 000 ₸'},
+    {name:'Имплант орнату',dur:'60 мин',price:'150 000 ₸'},
+  ]},
+  {cat:'Ортодонтия',items:[
+    {name:'Брекет жүйесі',dur:'90 мин',price:'200 000 ₸'},
+    {name:'Элайнер',dur:'60 мин',price:'280 000 ₸'},
+  ]},
+];
+
+const BA_DATA = [
+  {type:'whitening',title:'Тіс ағарту',desc:'3 тон жарқырады',before:'https://th.bing.com/th/id/R.92e6240b6b1c1fc989867952b4f97d73?rik=8xFPK0VckxxhVA&riu=http%3a%2f%2fkandeleria.ru%2fwp-content%2fuploads%2f2016%2f11%2fotbelivnie-zubov-otzyvy-s-foto-do-i-posle-05.jpg&ehk=QCR5bhT585icj8tqBvlJDb73ayuhQ7jlNHYHleV1OL0%3d&risl=&pid=ImgRaw&r=0',after:'https://tse3.mm.bing.net/th/id/OIP.sIGXvQcDA4z3AS41xxokmwHaHa?rs=1&pid=ImgDetMain&o=7&rm=3'},
+  {type:'veneer',title:'Виниры',desc:'Керамикалық виниры',before:'https://i.pinimg.com/736x/b4/6b/b8/b46bb80bf1f56a7fb0aa63bc4fd8547d.jpg',after:'https://th.bing.com/th/id/R.f02080da4301254631a01613c9b368ce?rik=FUIdIxSaLRsi2g&riu=http%3a%2f%2faveona-kamensk.ru%2fd%2f2_9.jpg&ehk=WVVc%2b68if7bzhI%2bTkJ2kJLn%2bk74A4CmGEG3car377FA%3d&risl=&pid=ImgRaw&r=0'},
+  {type:'braces',title:'Брекет',desc:'12 ай нәтижесі',before:'https://i.pinimg.com/736x/3d/39/25/3d392559c6dae8a2c8d8982a5b33e8b3.jpg',after:'https://i2024.otzovik.com/2024/02/16/15801795/img/1505692_7901085.jpeg'},
+  {type:'implant',title:'Имплант',desc:'Титан импланты',before:'https://dentalcentr.com.ua/ru/media/2021-news-impl/original/2022_10_07_07.jpg',after:'https://tse2.mm.bing.net/th/id/OIP.GAy-XvlHyery1BWnlkE9PAHaF7?rs=1&pid=ImgDetMain&o=7&rm=3'},
+  {type:'whitening',title:'Ағарту 2',desc:'LED технологиясы',before:'https://tse1.explicit.bing.net/th/id/OIP.p6U9VuiWJlTdPC2zaSQ8gAHaGg?rs=1&pid=ImgDetMain&o=7&rm=3',after:'https://cdn-irec.r-99.com/sites/default/files/imagecache/copyright1/user-images/761251/7DRuxhccvWsBhVBWb1Ydug.jpeg'},
+  {type:'veneer',title:'Виниры 2',desc:'Люминирлер',before:'https://mysekret.ru/wp-content/uploads/2019/01/mycollages-3-e1548076135428-685x800.jpg',after:'https://zubzubov.ru/wp-content/uploads/2013/01/14.jpg'},
+];
+
+// ==================== SEED ====================
+function seedDemoApts() {
+  if(DB.appointments.length===0){
+    const today = new Date();
+    const fmtD = d => d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear();
+    const yd = new Date(today); yd.setDate(today.getDate()-1);
+    const td = fmtD(today); const tyd = fmtD(yd);
+    DB.appointments = [
+      {id:1,client:'Айгерім Бекова',clientId:'demo',docId:'askar',service:'Air Flow тазалау',date:td,time:'10:00',status:'confirmed'},
+      {id:2,client:'Марат Сейітов',clientId:'demo2',docId:'askar',service:'Кариес емдеу',date:td,time:'12:30',status:'confirmed'},
+      {id:3,client:'Зарина Қасым',clientId:'demo3',docId:'askar',service:'Консультация',date:td,time:'15:00',status:'done'},
+      {id:4,client:'Болат Нұр',clientId:'demo4',docId:'ayazhan',service:'Тіс ағарту',date:td,time:'09:00',status:'confirmed'},
+      {id:5,client:'Жанна Ли',clientId:'demo5',docId:'ayazhan',service:'Рентген',date:td,time:'11:00',status:'done'},
+      {id:6,client:'Санжар Омар',clientId:'demo6',docId:'ayazhan',service:'Виниры',date:tyd,time:'14:00',status:'done'},
+      {id:7,client:'Алия Нұр',clientId:'demo7',docId:'dina',service:'Балалар тексеруі',date:td,time:'10:30',status:'confirmed'},
+      {id:8,client:'Тимур Аль',clientId:'demo8',docId:'marat',service:'Тіс жұлу',date:td,time:'16:00',status:'confirmed'},
+    ];
+    saveDB();
+  }
+}
+function saveDB(){
+  localStorage.setItem('da_clients',JSON.stringify(DB.clients));
+  localStorage.setItem('da_apts',JSON.stringify(DB.appointments));
+}
+
+// ==================== AUTH ====================
+function showAuth(tab,btn){
+  ['Login','Register','Doctor'].forEach(t=>document.getElementById('auth'+t).style.display='none');
+  document.getElementById('auth'+tab.charAt(0).toUpperCase()+tab.slice(1)).style.display='block';
+  if(btn){document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+  else{document.querySelectorAll('.auth-tab').forEach((t,i)=>{t.classList.toggle('active',['login','register','doctor'][i]===tab);})}
+}
+function clientLogin(){
+  const ph=document.getElementById('l-phone').value.trim();
+  const bd=document.getElementById('l-bdate').value.trim();
+  if(!ph||!bd){toast('Барлық өрістерді толтырыңыз');return;}
+  let cl=DB.clients.find(c=>c.phone===ph&&c.bdate===bd);
+  if(!cl){toast('Аккаунт табылмады. Алдымен тіркеліңіз.');return;}
+  currentUser=cl;launchClientApp();
+}
+function clientRegister(){
+  const fn=document.getElementById('r-fname').value.trim();
+  const ln=document.getElementById('r-lname').value.trim();
+  const ph=document.getElementById('r-phone').value.trim();
+  const bd=document.getElementById('r-bdate').value.trim();
+  if(!fn||!ln||!ph||!bd){toast('Барлық өрістерді толтырыңыз');return;}
+  if(DB.clients.find(c=>c.phone===ph)){toast('Бұл телефон тіркелген.');return;}
+  const cl={id:Date.now(),fname:fn,lname:ln,phone:ph,bdate:bd,fullName:fn+' '+ln};
+  DB.clients.push(cl);saveDB();
+  currentUser=cl;toast('Тіркелу сәтті болды!');launchClientApp();
+}
+function fillDoc(l,p){
+  document.getElementById('d-login').value=l;
+  document.getElementById('d-pass').value=p;
+}
+function doctorLogin(){
+  const l=document.getElementById('d-login').value.trim();
+  const p=document.getElementById('d-pass').value.trim();
+  const doc=DOCTORS.find(d=>d.login===l&&d.pass===p);
+  if(!doc){toast('Логин немесе пароль қате');return;}
+  currentDoctor=doc;launchDoctorApp();
+}
+function logout(){
+  currentUser=null;currentDoctor=null;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('welcomeScreen').classList.add('active');
+  toast('Шығу орындалды');
+}
+
+// ==================== CLIENT APP ====================
+function launchClientApp(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('clientApp').classList.add('active');
+  const nav=document.getElementById('cNavName');
+  nav.textContent=currentUser.fname;
+  document.getElementById('cNavAv').textContent=currentUser.fname[0].toUpperCase();
+  document.getElementById('heroGreet').textContent='Сәлем, '+currentUser.fname+'! ';
+  renderDoctors();renderServices();renderBkForm();renderBAGrid('all');renderMyApts();
+}
+function cTab(id,btn){
+  document.querySelectorAll('.c-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('c'+id.charAt(0).toUpperCase()+id.slice(1)).classList.add('active');
+  if(id==='myapts')renderMyApts();
+}
+
+function renderBAGrid(filter){
+  const data=filter==='all'?BA_DATA:BA_DATA.filter(b=>b.type===filter);
+  document.getElementById('baGrid').innerHTML=data.map(b=>`
+    <div class="ba-card">
+      <div class="ba-pair">
+        <div class="ba-img-slot"><img src="${b.before}" alt="before" loading="lazy"><span class="ba-lbl before">БҰРЫН</span></div>
+        <div class="ba-img-slot"><img src="${b.after}" alt="after" loading="lazy"><span class="ba-lbl after">КЕЙІН</span></div>
+      </div>
+      <div class="ba-card-info"><h5>${b.title}</h5><p>${b.desc}</p></div>
+    </div>`).join('');
+}
+function baFilter(f,btn){
+  document.querySelectorAll('.ba-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  renderBAGrid(f);
+}
+
+function renderDoctors(){
+  document.getElementById('docList').innerHTML=DOCTORS.map(d=>`
+    <div class="doc-card">
+      <div class="doc-row">
+        ${d.photo?`<img src="${d.photo}" class="doc-photo" alt="${d.name}" loading="lazy">`:`<div class="doc-photo-placeholder">${d.name[0]}</div>`}
+        <div>
+          <div class="doc-name">${d.name}</div>
+          <div class="doc-spec">${d.spec}</div>
+          <div class="doc-exp">${d.about}</div>
+          <div class="doc-tags">
+            <span class="doc-tag ${d.tagClass}">${d.tag}</span>
+            <span class="doc-tag"> ${d.rating}</span>
+          </div>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <div class="dm-item"><div class="dm-val">${d.exp}</div><div class="dm-lbl">Жыл</div></div>
+        <div class="dm-item"><div class="dm-val">${d.patients}</div><div class="dm-lbl">Пациент</div></div>
+        <div class="dm-item"><div class="dm-val">${d.rating}</div><div class="dm-lbl">Рейтинг</div></div>
+      </div>
+      <button class="btn-book" onclick="goBook('${d.id}')">Жазылу </button>
+    </div>`).join('');
+}
+function goBook(docId){
+  bk.doc=docId;
+  cTab('booking',document.querySelectorAll('.c-tab')[3]);
+  renderBkForm();
+}
+
+function renderServices(){
+  const catMeta={
+    'Диагностика':{icon:'',desc:'Тексеру және диагностика'},
+    'Емдеу':{icon:'',desc:'Кариес, канал, тастар'},
+    'Эстетика':{icon:'',desc:'Ағарту, виниры, тазалау'},
+    'Хирургия':{icon:'',desc:'Жұлу және имплантация'},
+    'Ортодонтия':{icon:'',desc:'Брекет, элайнер'},
+  };
+  const clockSvg=`<svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>`;
+  const toothSvg=`<svg viewBox="0 0 24 24"><path d="M12 2C9.5 2 7.5 4 7.5 4S6 2 4.5 2C2.5 2 1 3.8 1 6c0 4.5 5 9 11 14C18 15 23 10.5 23 6c0-2.2-1.5-4-3.5-4C18 2 16.5 4 16.5 4S14.5 2 12 2z"/></svg>`;
+  document.getElementById('svcList').innerHTML=SERVICES.map(cat=>{
+    const meta=catMeta[cat.cat]||{icon:'',desc:''};
+    return`<div class="svc-section">
+      <div class="svc-cat-header">
+        <div class="svc-cat-icon">${meta.icon}</div>
+        <div>
+          <div class="svc-cat-title">${cat.cat}</div>
+          <div class="svc-cat-count">${meta.desc} · ${cat.items.length} қызмет</div>
+        </div>
+      </div>
+      <div class="svc-grid">
+        ${cat.items.map(s=>`
+        <div class="svc-card" onclick="cTab('booking',document.querySelectorAll('.c-tab')[3]);setTimeout(()=>{const chips=document.querySelectorAll('#bkSvcChips .chip');chips.forEach(c=>{if(c.textContent.trim()==='${s.name}'){bkSvc('${s.name}',c);}});},100)">
+          <div class="svc-card-top">
+            <div class="svc-icon-wrap">${toothSvg}</div>
+            <div class="svc-card-body">
+              <div class="svc-name">${s.name}</div>
+              <div class="svc-desc">Кәсіби стоматологиялық қызмет</div>
+            </div>
+          </div>
+          <div class="svc-card-footer">
+            <span class="svc-dur-badge">${clockSvg}${s.dur}</span>
+            <span class="svc-price ${s.price==='Тегін'?'free':''}">${s.price}</span>
+          </div>
+          <div class="svc-book-hint">Жазылу үшін басыңыз </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// BOOKING
+function renderBkForm(){
+  const allSvcs=[...new Set(SERVICES.flatMap(c=>c.items.map(i=>i.name)))];
+  document.getElementById('bkSvcChips').innerHTML=allSvcs.map(s=>`
+    <button class="chip ${bk.svc===s?'sel':''}" onclick="bkSvc('${s}',this)">${s}</button>`).join('');
+  document.getElementById('bkDocChips').innerHTML=DOCTORS.map(d=>`
+    <button class="chip ${bk.doc===d.id?'sel':''}" onclick="bkDoc('${d.id}',this)">${d.name.split(' ')[0]}</button>`).join('');
+  renderBkDates();renderBkTimes();
+}
+function bkSvc(s,el){bk.svc=s;document.querySelectorAll('#bkSvcChips .chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function bkDoc(id,el){bk.doc=id;document.querySelectorAll('#bkDocChips .chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function renderBkDates(){
+  const days=['Жс','Дс','Сс','Ср','Бс','Жм','Сб'];
+  const today=new Date();
+  const cells=[];
+  for(let i=0;i<14;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i);
+    const ds=d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear();
+    const isSel=bk.date===ds;
+    cells.push(`<div class="date-cell ${isSel?'sel':''}" onclick="bkDate('${ds}',this)">
+      <div class="dn">${days[d.getDay()]}</div>
+      <div class="dd">${d.getDate()}</div>
+    </div>`);
+  }
+  document.getElementById('bkDateGrid').innerHTML=cells.join('');
+}
+function bkDate(d,el){bk.date=d;document.querySelectorAll('.date-cell').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');renderBkTimes();}
+function renderBkTimes(){
+  const times=['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30'];
+  const busy=DB.appointments.filter(a=>a.docId===bk.doc&&a.date===bk.date&&a.status!=='cancelled').map(a=>a.time);
+  document.getElementById('bkTimeGrid').innerHTML=times.map(t=>{
+    const isBusy=busy.includes(t);
+    const isSel=bk.time===t&&!isBusy;
+    return`<div class="time-cell ${isBusy?'busy':''} ${isSel?'sel':''}" onclick="${isBusy?'':'bkTime(\''+t+'\',this)'}">
+      ${t}${isBusy?'<br><span style="font-size:8px;opacity:.5">Бос емес</span>':''}
+    </div>`;}).join('');
+}
+function bkTime(t,el){bk.time=t;document.querySelectorAll('.time-cell:not(.busy)').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function doBook(){
+  if(!bk.svc){toast('Қызмет таңдаңыз');return;}
+  if(!bk.doc){toast('Дәрігер таңдаңыз');return;}
+  if(!bk.date){toast('Күн таңдаңыз');return;}
+  if(!bk.time){toast('Уақыт таңдаңыз');return;}
+  const doc=DOCTORS.find(d=>d.id===bk.doc);
+  const apt={id:Date.now(),clientId:currentUser.id,client:currentUser.fullName,docId:bk.doc,service:bk.svc,date:bk.date,time:bk.time,status:'confirmed'};
+  DB.appointments.push(apt);saveDB();
+  const cf=document.getElementById('bkConfirm');
+  cf.style.display='block';
+  cf.innerHTML=`<div class="confirm-box">
+    <div class="confirm-check"><svg viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg></div>
+    <h3>Жазылым расталды!</h3>
+    <p>Дәрігерге хабарлама жіберілді</p>
+    <div class="confirm-rows">
+      <div class="cr"><span class="crl">Қызмет</span><span class="crv">${bk.svc}</span></div>
+      <div class="cr"><span class="crl">Дәрігер</span><span class="crv">${doc.name}</span></div>
+      <div class="cr"><span class="crl">Күн</span><span class="crv">${bk.date}</span></div>
+      <div class="cr"><span class="crl">Уақыт</span><span class="crv">${bk.time}</span></div>
+      <div class="cr"><span class="crl">Кабинет</span><span class="crv">Абай 15, каб.204</span></div>
+    </div>
+  </div>`;
+  cf.scrollIntoView({behavior:'smooth'});
+  toast('Жазылым сәтті тіркелді!');
+  bk={svc:null,doc:null,date:null,time:null};
+  renderBkForm();
+}
+
+function renderMyApts(){
+  const mine=DB.appointments.filter(a=>a.clientId===currentUser.id&&a.status!=='cancelled');
+  if(!mine.length){
+    document.getElementById('myAptList').innerHTML=`<div class="empty-state">
+      <div class="es-icon"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg></div>
+      <div class="es-title">Жазылым жоқ</div>
+      <p>Дәрігерге жазылу үшін "Жазылу" бөліміне өтіңіз</p>
+    </div>`;return;
+  }
+  const statusMap={confirmed:'Расталды',done:'Аяқталды',cancelled:'Жойылды'};
+  const statusClass={confirmed:'confirmed',done:'done',cancelled:'pending'};
+  document.getElementById('myAptList').innerHTML=mine.map(a=>{
+    const doc=DOCTORS.find(d=>d.id===a.docId)||{name:'Дәрігер'};
+    const parts=a.date.split('.');
+    return`<div class="apt-card">
+      <div class="apt-date-block">
+        <div class="adb-d">${parts[0]}</div>
+        <div class="adb-m">${['ҚАЗ','ТЕМ','НАУ','СӘУ','МАМ','МАУ','ШІЛ','ТАМ','ҚЫР','ЖЕЛ','ЖЕЛ','ЖЕЛ'][parseInt(parts[1])-1]||parts[1]}</div>
+      </div>
+      <div class="apt-info">
+        <div class="apt-svc">${a.service}</div>
+        <div class="apt-meta" style="margin-top:8px">
+          <div class="apt-chip"> ${doc.name}</div>
+          <div class="apt-chip">${a.time}</div>
+          <div class="apt-chip"> каб.204</div>
+        </div>
+        ${a.status==='confirmed'?`<button class="btn-cancel" onclick="cancelApt(${a.id})" style="margin-top:10px">Бас тарту</button>`:''}
+      </div>
+      <div class="apt-right">
+        <div class="apt-status ${statusClass[a.status]}">${statusMap[a.status]}</div>
+      </div>
+    </div>`;}).join('');
+}
+function cancelApt(id){
+  const a=DB.appointments.find(x=>x.id===id);
+  if(a)a.status='cancelled';saveDB();renderMyApts();toast('Жазылым жойылды');
+}
+
+// ==================== DOCTOR APP ====================
+function launchDoctorApp(){
+  seedDemoApts();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('doctorApp').classList.add('active');
+  document.getElementById('dNavName').textContent=currentDoctor.name.split(' ')[0];
+  document.getElementById('dNavAvatar').textContent=currentDoctor.name[0];
+  // Header
+  document.getElementById('dHeaderTitle').textContent=currentDoctor.name;
+  document.getElementById('dHeaderSub').textContent=currentDoctor.spec;
+  const av=document.getElementById('dHeaderAvatar');
+  if(currentDoctor.photo){
+    av.innerHTML=`<img src="${currentDoctor.photo}" alt="${currentDoctor.name}">`;
+  } else {
+    av.textContent=currentDoctor.name[0];
+  }
+  // Today date
+  const now=new Date();
+  const dayNames=['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі'];
+  const monthNames=['Қаңтар','Ақпан','Наурыз','Сәуір','Мамыр','Маусым','Шілде','Тамыз','Қыркүйек','Қазан','Қараша','Желтоқсан'];
+  document.getElementById('todayDateStr').textContent=now.getDate()+' '+monthNames[now.getMonth()]+' '+now.getFullYear();
+  document.getElementById('todayDayStr').textContent=dayNames[now.getDay()];
+  renderDStats();renderDApts('all');
+}
+function renderDStats(){
+  const todayStr=new Date().getDate()+'.'+(new Date().getMonth()+1)+'.'+new Date().getFullYear();
+  const mine=DB.appointments.filter(a=>a.docId===currentDoctor.id&&a.status!=='cancelled');
+  const todayAll=mine.filter(a=>a.date===todayStr);
+  const todayDone=todayAll.filter(a=>a.status==='done').length;
+  const todayLeft=todayAll.length-todayDone;
+  const total=mine.length;
+  document.getElementById('dStatRow').innerHTML=`
+    <div class="d-stat red"><div class="dsn">${todayAll.length}</div><div class="dsl">Бүгін</div></div>
+    <div class="d-stat green"><div class="dsn">${todayDone}</div><div class="dsl">Аяқталды</div></div>
+    <div class="d-stat blue"><div class="dsn">${todayLeft}</div><div class="dsl">Қалды</div></div>
+    <div class="d-stat"><div class="dsn">${total}</div><div class="dsl">Барлығы</div></div>`;
+}
+function dFilter(f,btn){
+  document.querySelectorAll('.d-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  renderDApts(f);
+}
+function renderDApts(filter){
+  const todayStr=new Date().getDate()+'.'+(new Date().getMonth()+1)+'.'+new Date().getFullYear();
+  let mine=DB.appointments.filter(a=>a.docId===currentDoctor.id&&a.status!=='cancelled');
+  if(filter==='today')mine=mine.filter(a=>a.date===todayStr);
+  else if(filter==='done')mine=mine.filter(a=>a.status==='done');
+  else if(filter==='upcoming')mine=mine.filter(a=>a.status==='confirmed');
+  mine.sort((a,b)=>{if(a.date!==b.date)return a.date.localeCompare(b.date);return a.time.localeCompare(b.time);});
+  if(!mine.length){
+    document.getElementById('dAptList').innerHTML=`<div class="empty-state">
+      <div class="es-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg></div>
+      <div class="es-title">Жазылым жоқ</div>
+      <p>Таңдалған күзге сәйкес жазылым табылмады</p>
+    </div>`;return;
+  }
+  const sm={confirmed:'Жаңа',done:'Аяқталды'};
+  const sc={confirmed:'new',done:'done'};
+  document.getElementById('dAptList').innerHTML=mine.map(a=>`
+    <div class="d-apt">
+      <div class="d-apt-time">
+        <div class="dat">${a.time}</div>
+        <div class="dad">${a.date}</div>
+      </div>
+      <div class="d-apt-info">
+        <h4>${a.client}</h4>
+        <p> каб.204</p>
+        <span class="d-apt-svc-badge">${a.service}</span>
+      </div>
+      <div class="d-apt-right">
+        <div class="d-status ${sc[a.status]||'coming'}">${sm[a.status]||'Күтілуде'}</div>
+        ${a.status==='confirmed'?`<button class="btn-done" onclick="markDone(${a.id})">Орындалды</button>`:''}
+      </div>
+    </div>`).join('');
+}
+function markDone(id){
+  const a=DB.appointments.find(x=>x.id===id);
+  if(a)a.status='done';saveDB();
+  renderDStats();
+  const activeTab=document.querySelector('.d-tab.active');
+  const tabText=activeTab?activeTab.textContent:'';
+  renderDApts(tabText.includes('Бүгін')?'today':tabText.includes('Алдағы')?'upcoming':tabText.includes('Аяқталды')?'done':'all');
+  toast('Жазылым орындалды деп белгіленді');
+}
+
+// ==================== UTILS ====================
+let toastT;
+function toast(msg){
+  const el=document.getElementById('toastEl');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3200);
+}
+function openLink(url){window.open(url,'_blank');}
+function toggleMap(){
+  const el=document.getElementById('mapSection');
+  const wt=document.getElementById('workTimeSection');
+  if(wt)wt.style.display='none';
+  el.style.display=el.style.display==='block'?'none':'block';
+  if(el.style.display==='block')el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function toggleWorkTime(){
+  const el=document.getElementById('workTimeSection');
+  const mp=document.getElementById('mapSection');
+  if(mp)mp.style.display='none';
+  el.style.display=el.style.display==='block'?'none':'block';
+  if(el.style.display==='block')el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+</script>
+</body>
+</html>
